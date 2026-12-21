@@ -79,6 +79,47 @@ async function layout(width, height) {
   }
 }
 
+/** Uses the demo panel the way a visitor would: every tab and button must answer, and the cursor must let go. */
+async function visitorTurn(options) {
+  const page = await open(options, 'index.html');
+  const panel = page.locator('.panel-mock');
+  const tap = (name) => panel.getByRole('button', { name, exact: true })[options.hasTouch ? 'tap' : 'click']();
+  const see = (text, what) => page.locator('.demo').getByText(text).filter({ visible: true }).first().waitFor({ timeout: 8000 }).catch(() => problems.push(`demo panel: ${what}`));
+  await page.waitForTimeout(1000);
+  await tap('Settings');
+  await panel.getByRole('switch').first().click();
+  expect((await panel.getByRole('switch').first().getAttribute('aria-checked')) === 'false', 'demo panel: switch does not change');
+  await page.waitForTimeout(3000);
+  expect(await panel.getByRole('switch').first().isVisible(), 'demo panel: the cursor takes the panel back');
+  await tap('Live chats');
+  await see('No messages yet', 'chat should start empty');
+  await tap('Overview');
+  await tap('Chat TXT');
+  await see('Nothing captured yet.', 'exports before a capture should explain themselves');
+  await tap('Start capture');
+  await see('Capture active', 'Start does not start');
+  await tap('Pause');
+  await see('Capture paused', 'Pause does not pause');
+  const held = await panel.locator('[data-messages]').textContent();
+  await page.waitForTimeout(1500);
+  expect((await panel.locator('[data-messages]').textContent()) === held, 'demo panel: counts grow while paused');
+  await tap('Resume');
+  await tap('Live chats');
+  await see('Correct, always from the normal.', 'messages do not arrive');
+  await tap('Attendance');
+  await see('Estimated', 'attendance is empty');
+  await tap('History');
+  await tap('Open');
+  await tap('Stop capture');
+  await tap('Chat TXT');
+  await see(/MyMeet_Chat_/, 'no message for Chat TXT');
+  await tap('Attendance CSV');
+  await see(/MyMeet_Attendance_/, 'no message for Attendance CSV');
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  await see('You are in a call. Press Start capture.', 'Play demo does not start again');
+  await page.context().close();
+}
+
 async function behaviour() {
   let page = await open({ viewport: { width: 390, height: 800 } }, 'index.html');
   const link = page.locator('.nav-links a', { hasText: 'Features' });
@@ -124,6 +165,7 @@ async function behaviour() {
   await seenState('.demo .pm-toast.show', 'MyMeet_Attendance_');
   await seenState('.demo .pm-status', 'Capture active');
   await page.context().close();
+  await Promise.all([visitorTurn({ viewport: { width: 1280, height: 900 } }), visitorTurn({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })]);
 
   page = await open({ reducedMotion: 'reduce' }, 'index.html');
   expect(await page.getByRole('button', { name: 'Play demo' }).isVisible(), 'demo should wait for Play with reduced motion');

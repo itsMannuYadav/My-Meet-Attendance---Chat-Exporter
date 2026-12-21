@@ -18,7 +18,7 @@ export function Hero() {
           <div className="demo-bar">
             <p data-caption>Capture, review and export, all from one panel.</p>
             <button type="button"><Pause className="when-playing" aria-hidden /><Play className="when-paused" aria-hidden /><span>Play demo</span></button>
-            <small>Sample data</small>
+            <small>Sample data. Tap the panel to try it yourself.</small>
           </div>
           <div className="hero-chat" aria-hidden>
             <small>Chat in Google Meet</small>
