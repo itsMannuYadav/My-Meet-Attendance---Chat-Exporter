@@ -1,3 +1,5 @@
+import { playDemo } from './demo';
+
 /**
  * The mobile menu, the preview tabs and the reveal on scroll. Without JavaScript the page shows everything instead;
  * the `js` class is set in the page head, before the first paint, so nothing flashes.
@@ -43,6 +45,9 @@ const watcher = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('[data-reveal]').forEach((el) => watcher.observe(el));
+
+const demo = document.querySelector<HTMLElement>('.demo');
+if (demo) playDemo(demo);
 
 const nav = document.querySelector('.site-nav');
 const onScroll = () => nav?.classList.toggle('scrolled', scrollY > 8);

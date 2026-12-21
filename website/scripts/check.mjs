@@ -107,7 +107,26 @@ async function behaviour() {
   expect(await page.locator('.faq details p').first().isVisible(), 'FAQ does not open');
   await page.context().close();
 
+  page = await open({ viewport: { width: 1280, height: 900 } }, 'index.html');
+  const demo = page.locator('.demo');
+  const seenState = (selector, text) => page.locator(selector, { hasText: text }).waitFor({ timeout: 30_000 }).catch(() => problems.push(`demo never shows "${text}"`));
+  await seenState('.demo .pm-status', 'Meeting active');
+  await seenState('.demo .pm-status', 'Capture active');
+  await seenState('.demo .pm-tabs .on', 'Live chats');
+  await seenState('.demo .pm-tabs .on', 'Attendance');
+  await page.getByRole('button', { name: 'Pause demo' }).click();
+  await page.waitForTimeout(1000);
+  const still = await demo.innerHTML();
+  await page.waitForTimeout(4500);
+  expect((await demo.innerHTML()) === still, 'demo keeps moving while paused');
+  await page.getByRole('button', { name: 'Play demo' }).click();
+  await seenState('.demo .pm-toast.show', 'MyMeet_Chat_');
+  await seenState('.demo .pm-toast.show', 'MyMeet_Attendance_');
+  await seenState('.demo .pm-status', 'Capture active');
+  await page.context().close();
+
   page = await open({ reducedMotion: 'reduce' }, 'index.html');
+  expect(await page.getByRole('button', { name: 'Play demo' }).isVisible(), 'demo should wait for Play with reduced motion');
   expect((await page.evaluate(() => document.getAnimations().length)) === 0, 'animations run despite reduced motion');
   expect((await page.$$eval('[data-reveal]', (all) => all.every((e) => getComputedStyle(e).opacity === '1'))), 'content hidden with reduced motion');
   await page.context().close();
