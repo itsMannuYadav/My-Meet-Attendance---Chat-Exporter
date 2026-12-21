@@ -1,4 +1,4 @@
-import { UNKNOWN_SENDER } from './constants';
+import { OWN_SENDER, UNKNOWN_SENDER } from './constants';
 import type { Correction, Epoch, MeetingSession, StoredMessage } from './types';
 import { clock, type TimeFormat } from './utilities/time';
 
@@ -10,7 +10,7 @@ export function correctionMap(corrections: Correction[]): CorrectionMap {
 
 /** The name Meet showed, before any manual correction. */
 export function originalSender(m: StoredMessage, session: Pick<MeetingSession, 'selfName'>): string {
-  return m.senderName ?? (m.isSelf ? session.selfName : null) ?? UNKNOWN_SENDER;
+  return m.senderName ?? (m.isSelf ? session.selfName ?? OWN_SENDER : UNKNOWN_SENDER);
 }
 
 /** Correction for this message, then for this sender, then what Meet showed. */

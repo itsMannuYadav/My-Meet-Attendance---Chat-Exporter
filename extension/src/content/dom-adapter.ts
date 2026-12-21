@@ -6,7 +6,7 @@
  */
 import type { ObservedPerson } from '../shared/attendance-tracker';
 import type { SenderConfidence } from '../shared/types';
-import { cleanName, isSelfLabel, splitSelfMarker } from '../shared/utilities/names';
+import { cleanName, isSelfLabel, nameKey, splitSelfMarker } from '../shared/utilities/names';
 import { looksLikeTime } from '../shared/utilities/time';
 
 /** Date the selectors were last checked against published descriptions of the live page. */
@@ -240,15 +240,29 @@ function selfNameFromTiles(doc: Document): string | null {
   return values.size === 1 && only && !isSelfLabel(only) ? only : null;
 }
 
-/** The signed-in name on Meet's waiting screen. The address next to it is discarded, never stored. */
+/** The signed-in name, mostly on Meet's waiting screen. The address next to it is discarded, never stored. */
 export function accountName(doc: Document): string | null {
-  const label = doc.querySelector('a[aria-label^="Google Account:"]')?.getAttribute('aria-label') ?? '';
-  const name = cleanName(/^Google Account:\s*([^(\n]+)/.exec(label)?.[1] ?? '');
-  return name && !name.includes('@') ? name : null;
+  // "Google Account: Asha Verma (asha@…)"; the words around the name depend on the interface language.
+  for (const el of doc.querySelectorAll('[aria-label*="Google"][aria-label*="@"]')) {
+    const name = cleanName(/Google[^:：@]*[:：]\s*([^(（\n@]+?)\s*[(（]\s*\S+@/.exec(el.getAttribute('aria-label')!)?.[1] ?? '');
+    if (name) return name;
+  }
+  return null;
 }
 
 export function selfName(doc: Document, people: ObservedPerson[]): string | null {
   return people.find((p) => p.isSelf)?.name ?? selfNameFromTiles(doc);
+}
+
+/**
+ * The one person left once everyone else is known by their messages. Certain only if everybody is on screen, all
+ * names differ, and Meet leaves the name off the user's own messages; otherwise null.
+ */
+export function selfByElimination(people: ObservedPerson[], reported: number | null, chat: { named: ReadonlySet<string>; ownAreNameless: boolean }): string | null {
+  if (!chat.ownAreNameless || people.length !== reported || new Set(people.map((p) => nameKey(p.name))).size !== people.length) return null;
+  const others = new Set([...chat.named].map(nameKey));
+  const rest = people.filter((p) => !others.has(nameKey(p.name)));
+  return rest.length === 1 ? rest[0]!.name : null;
 }
 
 function badgeNear(button: Element): number | null {

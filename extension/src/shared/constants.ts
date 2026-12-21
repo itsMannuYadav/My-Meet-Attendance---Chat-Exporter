@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS: Settings = {
 export const RESUME_WINDOW_MS = 10 * 60_000;
 
 export const UNKNOWN_SENDER = 'Unknown sender';
+/** Stands in for the user's own name until it is known. Meet leaves it off their own messages. */
+export const OWN_SENDER = 'You';
 
 export const GAP_TEXT: Record<GapCode, string> = {
   'late-start': 'Capture started after the meeting began. Earlier messages may be unavailable.',

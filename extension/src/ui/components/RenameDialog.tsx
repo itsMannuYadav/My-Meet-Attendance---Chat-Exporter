@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { announceChange } from '../../database/changes';
 import { setCorrection } from '../../database/repositories/corrections';
-import { UNKNOWN_SENDER } from '../../shared/constants';
+import { OWN_SENDER, UNKNOWN_SENDER } from '../../shared/constants';
 import type { StoredMessage } from '../../shared/types';
 import { Dialog, useFeedback } from './Feedback';
 
@@ -16,7 +16,7 @@ export interface RenameTarget {
 export function RenameDialog({ sessionId, target, onClose }: { sessionId: string; target: RenameTarget; onClose: () => void }) {
   const { toast } = useFeedback();
   const { original, message } = target;
-  const [name, setName] = useState(target.current === UNKNOWN_SENDER ? '' : target.current);
+  const [name, setName] = useState(target.current === UNKNOWN_SENDER || target.current === OWN_SENDER ? '' : target.current);
   const [onlyThis, setOnlyThis] = useState(original === null);
   const corrected = target.current !== (original ?? UNKNOWN_SENDER);
 
@@ -32,7 +32,7 @@ export function RenameDialog({ sessionId, target, onClose }: { sessionId: string
     <Dialog title="Correct this name" onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(name.trim()); }}>
         <p className="muted small">
-          {original === null ? 'Google Meet did not show who sent this message.' : <>Google Meet showed <b>{original}</b>. That original stays in the record.</>}
+          {original === null ? 'Google Meet did not show who sent this message.' : original === OWN_SENDER ? 'This is your own message. Google Meet did not show your name, so enter it once for all your messages in this meeting.' : <>Google Meet showed <b>{original}</b>. That original stays in the record.</>}
         </p>
         <label className="stack tight" style={{ marginTop: 12 }}>
           <span className="small muted">Name to show in lists and exports</span>

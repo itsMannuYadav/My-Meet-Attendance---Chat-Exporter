@@ -23,6 +23,10 @@ export class ChatObserver {
   /** Skips elements whose content has not changed since they were last read. */
   private readonly read = new WeakMap<Element, string>();
 
+  /** Names seen on messages, and whether the user's own messages come without one. Together they tell who is not the user. */
+  readonly named = new Set<string>();
+  ownAreNameless = false;
+
   constructor(known: Known[] = []) {
     for (const k of known) this.known.set(k.key, k);
   }
@@ -40,6 +44,8 @@ export class ChatObserver {
       if (id && this.read.get(element) === fingerprint) continue;
       const message = read();
       if (!message) continue;
+      if (message.senderName && !message.isSelf) this.named.add(message.senderName);
+      else if (message.isSelf && !message.senderName) this.ownAreNameless = true;
       if (id) this.byId(id, message, now, result);
       else this.bySignature(message, unnumbered, now, result);
       this.read.set(element, fingerprint);

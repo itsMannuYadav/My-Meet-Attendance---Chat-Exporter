@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { attendanceCsv, attendanceFilename, attendanceTsv, csvField, CSV_COLUMNS } from '../../src/exports/csv-exporter';
 import { chatFilename, chatTxt, LIVE_NOTE } from '../../src/exports/txt-exporter';
+import { displaySender } from '../../src/shared/chat-record';
 import { at, bundle, IST, message, person, session } from './helpers';
 
 /** A strict RFC 4180 reader, so the test does not share the exporter's assumptions. */
@@ -48,6 +49,14 @@ describe('TXT', () => {
     expect(txt).toContain('09:02 | Rahul Sharma');
     expect(txt).toContain('09:31:05* | Unknown sender');
     expect(txt).toContain('* Google Meet showed no time');
+  });
+
+  it('calls the user "You" while their name is unknown, and one correction covers all their messages', () => {
+    const own = [1, 2].map((seq) => message({ seq, key: `o${seq}`, senderName: null, isSelf: true }));
+    const nameless = session({ selfName: null });
+    expect(own.map((m) => displaySender(m, nameless, new Map()))).toEqual(['You', 'You']);
+    expect(own.map((m) => displaySender(m, nameless, new Map([['name:You', 'Mannu Yadav']])))).toEqual(['Mannu Yadav', 'Mannu Yadav']);
+    expect(displaySender(message({ senderName: null }), nameless, new Map())).toBe('Unknown sender');
   });
 
   it('applies corrections, keeps the edit history and lists known gaps', () => {

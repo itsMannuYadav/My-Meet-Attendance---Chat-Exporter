@@ -256,9 +256,9 @@ export class CaptureController {
     // Closing an unreadable panel does not make it readable, so only real messages clear this.
     if (c.chatUnreadableSince !== null || c.chat.hasMessages) this.flag(c, 'chat-structure', c.chatUnreadableSince, now);
 
-    const people = c.people.scan(this.doc, now);
+    const people = c.people.scan(this.doc, now, c.chat, c.selfName);
     c.reported = people.reported;
-    c.selfName = people.selfName ?? c.selfName;
+    c.selfName = people.selfName ?? accountName(this.doc);
     c.hostName = people.hostName ?? c.hostName;
     c.noPeopleSince = people.rendered === 0 ? c.noPeopleSince ?? now : null;
     this.flag(c, 'people-structure', c.noPeopleSince, now);

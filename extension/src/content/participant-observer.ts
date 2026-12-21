@@ -1,6 +1,7 @@
 import { AttendanceTracker } from '../shared/attendance-tracker';
 import type { Epoch, ParticipantRecord } from '../shared/types';
-import { noticesIn, renderedPeople, reportedCount, selfName } from './dom-adapter';
+import type { ChatObserver } from './chat-observer';
+import { noticesIn, renderedPeople, reportedCount, selfByElimination, selfName } from './dom-adapter';
 
 export interface PeopleScan {
   rendered: number;
@@ -17,16 +18,20 @@ export class ParticipantObserver {
     this.tracker = new AttendanceTracker(saved);
   }
 
-  scan(doc: Document, now: Epoch): PeopleScan {
+  /** `ownName` is what is already believed about the user; the page is trusted more. */
+  scan(doc: Document, now: Epoch, chat: Pick<ChatObserver, 'named' | 'ownAreNameless'>, ownName: string | null): PeopleScan {
     const people = renderedPeople(doc);
     const reported = reportedCount(doc);
     const complete = reported !== null && people.length >= reported;
+    const own = selfName(doc, people) ?? selfByElimination(people, reported, chat) ?? ownName;
+    const mine = own === null ? [] : people.filter((p) => p.name === own);
+    if (mine.length === 1 && !people.some((p) => p.isSelf)) mine[0]!.isSelf = true;
     this.tracker.observe({ at: now, people, complete });
     return {
       rendered: people.length,
       reported,
       complete,
-      selfName: selfName(doc, people),
+      selfName: own,
       hostName: people.find((p) => p.isHost)?.name ?? null,
     };
   }

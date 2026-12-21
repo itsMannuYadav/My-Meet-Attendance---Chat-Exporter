@@ -61,7 +61,7 @@ with what it was holding.
 **You refreshed the page or the browser crashed.** Everything saved up to that moment is kept. After a refresh, capture resumes by itself. After a crash, join again and start capture; within ten minutes it continues the same record.
 The gap is stated in the record.
 
-**A name is wrong or says "Unknown sender".** Click the name to correct it. The original is kept as well.
+**A name is wrong, or says "You" or "Unknown sender".** Click the name to correct it. The original is kept as well. Google Meet leaves your name off your own messages; if it cannot be found elsewhere on the page they say "You", and one correction covers all of them in that meeting.
 
 **"The extension was updated".** Refresh the Meet tab to load the new version.
 

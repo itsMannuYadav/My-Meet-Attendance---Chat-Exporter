@@ -9,7 +9,7 @@
 | Detect in-call / left | Best effort | Hang-up icon, independent of language |
 | Capture chat messages | Best effort | The chat panel must be opened; Meet does not render messages otherwise |
 | Messages sent before you joined | **Impossible** | Meet does not show them, so they cannot be read |
-| Sender names | Best effort | Read from the message header; otherwise "Unknown sender" |
+| Sender names | Best effort | Read from the message header; otherwise "Unknown sender". Your own messages carry no name, so it is taken from your tile, your account label or by ruling out everyone else; otherwise "You" |
 | Message time | Best effort | Meet shows minutes only; seconds come from the capture time when the two agree |
 | Join / leave times | Best effort | Every boundary stores the evidence behind it |
 | Large meetings | Partial | Meet renders only part of the list. Absence there is never treated as leaving |

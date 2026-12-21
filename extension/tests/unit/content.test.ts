@@ -5,6 +5,7 @@ import {
   accountName, isChatOpen, isChatUnreadable, isInCall, meetingCode, meetingTitle, noticesIn, renderedPeople, reportedCount, selfName,
 } from '../../src/content/dom-adapter';
 import { MeetDetector } from '../../src/content/meet-detector';
+import { ParticipantObserver } from '../../src/content/participant-observer';
 import { SteadyClock } from '../../src/shared/utilities/clock';
 import { looksLikeTime, parseMeetTime } from '../../src/shared/utilities/time';
 import { at, mockMeet, type MockMeet } from './helpers';
@@ -154,6 +155,46 @@ describe('people', () => {
     expect(renderedPeople(document)[0]).toMatchObject({ name: 'Anil Kapoor', isSelf: true });
   });
 
+  describe('when Meet does not mark the user\'s own tile', () => {
+    const observe = () => {
+      const chat = new ChatObserver();
+      const people = new ParticipantObserver();
+      chat.scan(document, now);
+      const scan = people.scan(document, now, chat, null);
+      return { name: scan.selfName, marked: people.tracker.drain().participants.filter((p) => p.isSelf).map((p) => p.name) };
+    };
+    beforeEach(() => {
+      meet.enter();
+      meet.leave('d/1');
+      meet.leave('d/2');
+      meet.join('d/3', 'Mannu Yadav');
+      meet.join('d/4', 'Nikita Solanki');
+      meet.openChat();
+    });
+
+    it('works out who the user is once everyone else has written', () => {
+      meet.say(null, 'areyy', '12:30 PM');
+      expect(observe()).toEqual({ name: null, marked: [] });
+      meet.say('Nikita Solanki', 'ha', '12:31 PM');
+      expect(observe()).toEqual({ name: 'Mannu Yadav', marked: ['Mannu Yadav'] });
+    });
+
+    it('does not guess while anyone else could be the user', () => {
+      meet.say(null, 'areyy', '12:30 PM');
+      meet.say('Nikita Solanki', 'ha', '12:31 PM');
+      meet.join('d/5', 'Asha Verma');
+      expect(observe().name).toBeNull();
+      meet.leave('d/5');
+      meet.join('d/5', 'Nikita Solanki');
+      expect(observe().name).toBeNull();
+    });
+
+    it('does not guess when own messages have not been seen without a name', () => {
+      meet.say('Nikita Solanki', 'ha', '12:31 PM');
+      expect(observe().name).toBeNull();
+    });
+  });
+
   it('ignores presentations', () => {
     meet.join('d/9', 'Asha Verma (Presenting)');
     expect(renderedPeople(document)).toHaveLength(2);
@@ -177,6 +218,10 @@ describe('people', () => {
   it('reads the account name in the waiting room without the address', () => {
     meet.lobby('Anil Kapoor');
     expect(accountName(document)).toBe('Anil Kapoor');
+    document.body.innerHTML = '<button aria-label="Google खाता: मन्नू यादव\n(person@example.com)"></button>';
+    expect(accountName(document)).toBe('मन्नू यादव');
+    document.body.innerHTML = '<button aria-label="Google Account: person@example.com"></button>';
+    expect(accountName(document)).toBeNull();
   });
 });
 
