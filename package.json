@@ -1,0 +1,18 @@
+{
+  "name": "my-meet-attendance-chat-exporter",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["extension", "website"],
+  "scripts": {
+    "build": "npm run package -w extension && npm run build -w website",
+    "build:extension": "npm run build -w extension",
+    "build:website": "npm run build -w website",
+    "dev:website": "npm run dev -w website",
+    "typecheck": "npm run typecheck -w extension && npm run typecheck -w website",
+    "test": "npm run test -w extension",
+    "test:e2e": "npm run test:e2e -w extension",
+    "package": "npm run package -w extension",
+    "check:website": "npm run check -w website",
+    "graphics": "npm run graphics -w extension"
+  }
+}

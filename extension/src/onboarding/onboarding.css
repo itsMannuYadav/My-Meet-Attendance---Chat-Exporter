@@ -1,0 +1,11 @@
+.welcome { max-width: 1040px; margin: 0 auto; padding: 36px 24px 60px; display: grid; gap: 30px; }
+.welcome h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.025em; max-width: 18ch; }
+.welcome .lead { font-size: 16px; max-width: 58ch; }
+.welcome .cols { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; }
+.steps { display: grid; counter-reset: step; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 22px 44px; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--blue-wash); color: var(--blue-deep); font-weight: 700; }
+.steps li:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 32px; bottom: 6px; width: 2px; background: var(--line); }
+.steps p { color: var(--ink-2); max-width: 60ch; margin-top: 2px; }
+.agree { position: sticky; top: 24px; padding: 22px; }
+@media (max-width: 860px) { .welcome .cols { grid-template-columns: minmax(0, 1fr); } .agree { position: static; order: -1; } }

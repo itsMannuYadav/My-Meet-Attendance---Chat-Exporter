@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "My Meet Attendance & Chat Exporter",
+  "short_name": "My Meet",
+  "version": "1.0.0",
+  "description": "Save meeting chat and attendance from Google Meet™ on your own computer, then export them as TXT and CSV.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "My Meet",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "background": { "service_worker": "service-worker.js", "type": "module" },
+  "content_scripts": [{ "matches": ["https://meet.google.com/*"], "js": ["content.js"], "run_at": "document_idle" }],
+  "side_panel": { "default_path": "src/sidepanel/index.html" },
+  "options_ui": { "page": "src/options/index.html", "open_in_tab": true },
+  "permissions": ["storage", "sidePanel", "downloads"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"
+  }
+}
